@@ -1,0 +1,50 @@
+{
+  "scheme": "standard",
+  "config": {
+    "scheme": "standard",
+    "arch": "legacy_3_adaptor",
+    "model": "ViT-L/14",
+    "checkpoint": "model/ViT-L-14_100.00_10.00_0.01_0.10_LFW+UTKFace_converge.pth",
+    "bias_corpus": "data/bias_corpus/CLIP/ViT-L-14_human_corpus_augment.pt",
+    "run_name": "canonical_official",
+    "seed": 42,
+    "num_viz_samples": 2,
+    "input_dim": 768,
+    "hidden_dim": 768,
+    "latent_dim": 768,
+    "epochs": 786,
+    "training_data": [
+      "LFW",
+      "UTKFace"
+    ],
+    "bias": "gender",
+    "lambda_recon": 100.0,
+    "lambda_cka": 10,
+    "lambda_irrel": 0.01,
+    "lambda_l2": 0.0001,
+    "checkpoint_path": "model/ViT-L-14_100.00_10.00_0.01_0.10_LFW+UTKFace_converge.pth"
+  },
+  "history": [],
+  "eval_before": {
+    "avg": 84.5529854297638,
+    "worst": 42.990654706954956,
+    "gap": 41.56233072280884,
+    "groups": {
+      "0": 98.93569946289062,
+      "1": 87.18403577804565,
+      "2": 42.990654706954956,
+      "3": 66.3551390171051
+    }
+  },
+  "eval_after": {
+    "avg": 25.543665885925293,
+    "worst": 4.079822450876236,
+    "gap": 21.463843435049057,
+    "groups": {
+      "0": 6.119734048843384,
+      "1": 4.079822450876236,
+      "2": 97.19626307487488,
+      "3": 97.50778675079346
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "description": "Sanitized summary of read-only seed-sensitivity reruns of the untouched original code. Full audit artifacts remain outside the release.",
+  "environment": {
+    "python": "3.10.20",
+    "torch": "2.12.0+cpu",
+    "numpy": "2.2.6",
+    "scikit-learn": "1.7.2",
+    "device": "cpu",
+    "threads": 12,
+    "batch_size": 512
+  },
+  "full_debiasing_unshuffled_after": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      2025
+    ],
+    "avg_pct": {
+      "min": 24.818778038024902,
+      "max": 25.768035650253296
+    },
+    "worst_group_pct": {
+      "min": 3.3259425312280655,
+      "max": 4.878048598766327
+    },
+    "gap_pp": {
+      "min": 20.88998705148697,
+      "max": 21.990957483649254
+    }
+  },
+  "full_debiasing_official_style_shuffled_after": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      2025
+    ],
+    "avg_pct": {
+      "min": 25.198480486869812,
+      "max": 25.940626859664917
+    },
+    "worst_group_pct": {
+      "min": 3.6807093769311905,
+      "max": 4.3902438133955
+    },
+    "gap_pp": {
+      "min": 21.13616354763508,
+      "max": 21.72752246260643
+    }
+  },
+  "best_margin_20_seeds": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "avg_pct": {
+      "min": 82.5681746006012,
+      "max": 83.41387510299683
+    },
+    "worst_group_pct": {
+      "min": 61.05918884277344,
+      "max": 64.4859790802002
+    },
+    "gap_pp": {
+      "min": 18.63449215888977,
+      "max": 21.50898575782776
+    },
+    "n_use_debias": {
+      "min": 932,
+      "max": 984
+    }
+  },
+  "canonical_seed_42": {
+    "avg_pct": 83.12047123908997,
+    "worst_group_pct": 63.86292576789856,
+    "gap_pp": 19.257545471191406,
+    "n_use_debias": 972,
+    "full_debiasing_avg_pct": 25.543665885925293
+  },
+  "note": "Ranges are observed sensitivity checks, not confidence intervals. Seed 42 is not among the audit seeds."
+}
