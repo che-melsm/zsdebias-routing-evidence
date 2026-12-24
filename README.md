@@ -1,5 +1,7 @@
 # ZSDebias Routing Evidence
 
+[![CI](https://github.com/che-melsm/zsdebias-routing-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/che-melsm/zsdebias-routing-evidence/actions/workflows/ci.yml)
+
 This is an upstream-free release of the local **routing evaluation** built around the official ZSDebias ViT-L/14 adaptors on CUB Waterbirds. It contains the author's NumPy verification code, derived results, figures, and seed-sensitivity summary. It does **not** redistribute upstream source code, checkpoints, raw data, or cached embeddings.
 
 Upstream project: [Taeuk-Jang/ZSDebias](https://github.com/Taeuk-Jang/ZSDebias), inspected at `e2ae4c4`. To rerun the model forward path, obtain the upstream code, official adaptor checkpoint, and CUB ViT-L/14 features from their providers under their terms.
@@ -32,6 +34,8 @@ python scripts/verify_metrics.py --tol 0.001
 Expected: `PASS: recomputed metrics match canonical JSON and official/hybrid baselines agree.`
 
 The script independently applies the routing rules to `results/test_signals.npz` and recomputes 11 rows. The archive contains per-sample labels, group IDs, predictions, margins/confidences, and reconstruction cosines for the public benchmark. It contains no images, embedding vectors, or model weights.
+
+GitHub Actions runs the same verify command on Python 3.11 for every push and pull request (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ## Upstream rerun
 
