@@ -43,6 +43,9 @@ def compare(actual: dict, expected: dict, tol: float, label: str, errors: list[s
     for key in ("avg", "worst", "gap"):
         if not close(actual[key], expected[key], tol):
             errors.append(f"{label}.{key}: recomputed {actual[key]:.10f} vs file {expected[key]:.10f}")
+    if actual["groups"].keys() != expected["groups"].keys():
+        errors.append(f"{label}.groups: recomputed {sorted(actual['groups'])} vs file {sorted(expected['groups'])}")
+        return
     for g, expected_value in expected["groups"].items():
         if not close(actual["groups"][g], expected_value, tol):
             errors.append(
@@ -113,7 +116,15 @@ def main() -> int:
     rows.append(("after_debias", *[recalculated["after_debias"][k] for k in ("avg", "worst", "gap")], len(labels), len(labels)))
 
     max_abs_diff = 0.0
+    policies = set(masks) | {"soft_blend"}
+    for section in ("hybrid_results", "routing_stats"):
+        keys = set(metrics[section])
+        if keys != policies:
+            errors.append(f"{section}: missing {sorted(policies - keys)}, unexpected {sorted(keys - policies)}")
+
     for name, expected in metrics["hybrid_results"].items():
+        if name not in policies or name not in metrics["routing_stats"]:
+            continue
         if name == "soft_blend":
             pred = z["pred_soft_blend"]
             use_count = len(labels)
@@ -126,9 +137,11 @@ def main() -> int:
         compare(got, expected, args.tol, name, errors)
         for key in ("avg", "worst", "gap"):
             max_abs_diff = max(max_abs_diff, abs(got[key] - expected[key]))
-        expected_count = int(metrics["routing_stats"][name]["n_use_debias"])
-        if use_count != expected_count:
-            errors.append(f"{name}.n_use_debias: recomputed {use_count} vs file {expected_count}")
+        stats = metrics["routing_stats"][name]
+        for field, count in (("n_total", len(labels)), ("n_use_debias", use_count),
+                             ("n_use_original", len(labels) - use_count)):
+            if stats.get(field) != count:
+                errors.append(f"{name}.{field}: recomputed {count} vs file {stats.get(field)}")
         rows.append((name, got["avg"], got["worst"], got["gap"], use_count, len(labels)))
 
     official = json.loads(official_path.read_text(encoding="utf-8"))
@@ -136,9 +149,15 @@ def main() -> int:
         label = "before" if key == "eval_before" else "after_debias"
         compare(recalculated[label], official[key], args.tol, f"official.{key}", errors)
 
+    if errors:
+        print("FAILED", file=sys.stderr)
+        for error in errors:
+            print(" - " + error, file=sys.stderr)
+        return 1
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["policy", "avg_acc_pct", "worst_group_acc_pct", "gap_pp", "n_use_debias", "n_total"])
         for row in rows:
             writer.writerow([f"{x:.6f}" if isinstance(x, float) else x for x in row])
@@ -147,11 +166,6 @@ def main() -> int:
     print(f"Policies/rows checked: {len(rows)}; max |recomputed - saved| = {max_abs_diff:.3e} pp")
     print(f"Tolerance: {args.tol} percentage points")
     print(f"Wrote: {out_path}")
-    if errors:
-        print("FAILED", file=sys.stderr)
-        for error in errors:
-            print(" - " + error, file=sys.stderr)
-        return 1
     print("PASS: recomputed metrics match canonical JSON and official/hybrid baselines agree.")
     return 0
 
